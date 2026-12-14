@@ -457,3 +457,135 @@ f x = do
                 (rhs
                     (expr
                       (atom (qid))))))))))))
+
+==================
+Nested let closes each layout exactly once
+==================
+
+f = let x = let y = a
+            in y
+    in x
+g = b
+
+---
+
+(source_file
+  (function
+    (lhs
+      (atom
+        (qid)))
+    (rhs
+      (expr
+        (let
+          (function
+            (lhs
+              (atom
+                (qid)))
+            (rhs
+              (expr
+                (let
+                  (function
+                    (lhs
+                      (atom
+                        (qid)))
+                    (rhs
+                      (expr
+                        (atom
+                          (qid)))))))))
+          (expr
+            (atom
+              (qid))
+            (atom
+              (qid))
+            (atom
+              (qid)))))))
+  (function
+    (lhs
+      (atom
+        (qid)))
+    (rhs
+      (expr
+        (atom
+          (qid))))))
+
+==================
+Recover from a top-level dedent before let
+==================
+
+      x = a
+    f = let y = a
+        in y
+
+---
+
+(source_file
+  (ERROR
+    (function
+      (lhs
+        (atom
+          (qid)))
+      (rhs
+        (expr
+          (atom
+            (qid))))))
+  (function
+    (lhs
+      (atom
+        (qid)))
+    (rhs
+      (expr
+        (let
+          (function
+            (lhs
+              (atom
+                (qid)))
+            (rhs
+              (expr
+                (atom
+                  (qid)))))
+          (expr
+            (atom
+              (qid))))))))
+
+==================
+Recover from a top-level dedent before nested let
+==================
+
+      x
+    let y = let z = a
+            in z
+    in y
+
+---
+
+(source_file
+  (ERROR
+    (function
+      (lhs
+        (atom
+          (qid)))))
+  (function
+    (lhs
+      (let
+        (function
+          (lhs
+            (atom
+              (qid)))
+          (rhs
+            (expr
+              (let
+                (function
+                  (lhs
+                    (atom
+                      (qid)))
+                  (rhs
+                    (expr
+                      (atom
+                        (qid)))))))))
+        (expr
+          (atom
+            (qid))
+          (atom
+            (qid))
+          (atom
+            (qid)))))))

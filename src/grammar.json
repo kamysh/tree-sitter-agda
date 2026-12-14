@@ -823,7 +823,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_atom_no_curly"
+            "name": "_expr3_no_curly"
           },
           "named": true,
           "value": "record_name"
@@ -1042,7 +1042,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_atom_no_curly"
+            "name": "_expr3_no_curly"
           },
           "named": true,
           "value": "record_name"
@@ -3049,7 +3049,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_with_vclose"
+                    "name": "_plain_in"
                   },
                   "named": false,
                   "value": "in"
@@ -3232,7 +3232,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_atom_no_curly"
+          "name": "_expr3_no_curly"
         }
       ]
     },
@@ -3362,7 +3362,7 @@
         }
       ]
     },
-    "_atom_no_curly": {
+    "_expr3_no_curly": {
       "type": "CHOICE",
       "members": [
         {
@@ -3605,22 +3605,33 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_vclose"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_let_vclose"
+              },
+              "named": false,
+              "value": "in"
             },
             {
-              "type": "BLANK"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_vclose"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_plain_in"
+                  },
+                  "named": false,
+                  "value": "in"
+                }
+              ]
             }
           ]
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_let_vclose"
-          },
-          "named": false,
-          "value": "in"
         },
         {
           "type": "SYMBOL",
@@ -4076,7 +4087,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_atom_no_curly"
+          "name": "_expr3_no_curly"
         },
         {
           "type": "CHOICE",
@@ -5452,7 +5463,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_with_vclose"
+      "name": "_plain_in"
     }
   ],
   "inline": [],

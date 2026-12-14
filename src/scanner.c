@@ -17,7 +17,7 @@ enum TokenType {
     LET_VOPEN,
     LET_VCLOSE,
     WITH_VOPEN,
-    WITH_VCLOSE,
+    PLAIN_IN,
 };
 
 typedef enum {
@@ -266,10 +266,9 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                     lexer->result_symbol = LET_VCLOSE;
                     return true;
                 }
-                if (valid_symbols[WITH_VCLOSE]) {
-                    // with ... in
-                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"with\"");
-                    lexer->result_symbol = WITH_VCLOSE;
+                if (valid_symbols[PLAIN_IN]) {
+                    // A 'with' expression or a dedented 'let' has no pending close.
+                    lexer->result_symbol = PLAIN_IN;
                     return true;
                 }  // else fallthrough
             }
