@@ -17,7 +17,7 @@ enum TokenType {
     LET_VOPEN,
     LET_VCLOSE,
     WITH_VOPEN,
-    PLAIN_IN,
+    WITH_VCLOSE_OR_LET_IN,
 };
 
 typedef enum {
@@ -138,6 +138,10 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         return false;
     }
 
+    // A dedent can close several blocks at the same byte. Each scan must
+    // look past the newline to measure indentation without extending the
+    // closing block into the next declaration. Comments mark their own end.
+    lexer->mark_end(lexer);
     while (true) {
         assert(scanner->lex_state.size > 0);
         lexer->log(lexer, "!!! Enter loop with lex state len %u, top %-6s, layout can open? %d, can close? %d, lookahead=%d",
@@ -156,7 +160,15 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                lexer->lookahead == '\v' || lexer->lookahead == '\r') {
             skip(lexer);
         }
-        lexer->mark_end(lexer);
+        // A virtual semicolon must consume the newline. Mark it before
+        // looking ahead for a comment, which may advance past the token.
+        uint32_t layout_column = scanner->open_layout.size == 0
+            ? 0 : (*array_back(&scanner->open_layout) & INT32_MAX);
+        if (lst != LEX_STATE_BOL ||
+            (lexer->lookahead != '\n' && !lexer->eof(lexer) &&
+             lexer_get_column(lexer) >= layout_column)) {
+            lexer->mark_end(lexer);
+        }
 
         // we lookahead at most 2 char
         int32_t lookahead0 = lexer->lookahead;
@@ -266,9 +278,9 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                     lexer->result_symbol = LET_VCLOSE;
                     return true;
                 }
-                if (valid_symbols[PLAIN_IN]) {
+                if (valid_symbols[WITH_VCLOSE_OR_LET_IN]) {
                     // A 'with' expression or a dedented 'let' has no pending close.
-                    lexer->result_symbol = PLAIN_IN;
+                    lexer->result_symbol = WITH_VCLOSE_OR_LET_IN;
                     return true;
                 }  // else fallthrough
             }
@@ -349,7 +361,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             // --- offsideRule: getOffside of the first token on this line
             uint32_t x = lexer_get_column(lexer) - column_lookahead;
             lexer->log(lexer, "!!! BOL scanner->open_layout.size: %d", scanner->open_layout.size);
-            uint32_t n = scanner->open_layout.size == 0 ? 0 : (*array_back(&scanner->open_layout) & INT32_MAX);
+            uint32_t n = layout_column;
             lexer->log(lexer, "!!! BOL offsideRule: curr %d vs. prev %d", x, n);
 
             if (x < n) {

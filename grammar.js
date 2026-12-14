@@ -32,7 +32,7 @@ module.exports = grammar({
     $._let_vopen,
     $._let_vclose,
     $._with_vopen,
-    $._plain_in,
+    $._with_vclose_or_let_in,
   ],
 
   rules: {
@@ -645,7 +645,7 @@ module.exports = grammar({
     // WithExprs
     _with_exprs: $ => seq(
       $._atoms,
-      optional(seq(alias($._plain_in, 'in'), $.id)),
+      optional(seq(alias($._with_vclose_or_let_in, 'in'), $.id)),
       optional(seq('|', $._with_exprs)),
     ),
 
@@ -734,7 +734,7 @@ module.exports = grammar({
       // A dedent may have closed the let block before we reach 'in'.
       choice(
         alias($._let_vclose, 'in'),
-        seq($._vclose, alias($._plain_in, 'in')),
+        seq($._vclose, alias($._with_vclose_or_let_in, 'in')),
       ),
       $.expr,
     ),
